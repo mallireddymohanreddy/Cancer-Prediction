@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancer Prediction App</title>
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <style>
+        .logo-placeholder {
+            background-color: #4B5EFC;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Home Component
+        const Home = () => (
+            <div class="text-center py-20">
+                <h1 class="text-4xl font-bold text-gray-800 mb-4">Welcome to Cancer Prediction App</h1>
+                <p class="text-gray-600 mb-6">Predict cancer using nucleotide and protein sequences.</p>
+                <button
+                    onClick={() => window.location.hash = '#login'}
+                    class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition duration-300"
+                >
+                    Get Started
+                </button>
+            </div>
+        );
+
+        // Login Component
+        const Login = ({ onLogin }) => {
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [message, setMessage] = useState('');
+
+            const handleLogin = async () => {
+                console.log("Login clicked", { email, password });
+                try {
+                    const response = await axios.post('http://127.0.0.1:5000/login', {
+                        email,
+                        password
+                    });
+                    if (response.data.token) {
+                        localStorage.setItem('token', response.data.token);
+                        onLogin(true);
+                        setMessage('Login successful');
+                        window.location.hash = '#predict';
+                    } else {
+                        setMessage(response.data.message);
+                    }
+                } catch (error) {
+                    setMessage(`Error: ${error.response?.data?.message || error.message}`);
+                }
+            };
+
+            return (
+                <div class="max-w-md mx-auto my-8 p-6 bg-white rounded-lg shadow-lg">
+                    <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Login</h1>
+                    <div class="space-y-4">
+                        <input
+                            type="email"
+                            placeholder="Email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                        <input
+                            type="password"
+                            placeholder="Password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                        <button
+                            onClick={handleLogin}
+                            class="w-full bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition duration-300"
+                        >
+                            Login
+                        </button>
+                        <p class="text-center text-gray-600">New user? <a href="#register" class="text-blue-600 hover:text-blue-800">Register here</a></p>
+                    </div>
+                    {message && <p class="mt-4 text-center text-gray-600">{message}</p>}
+                </div>
+            );
+        };
+
+        // Register Component
+        const Register = ({ onRegister }) => {
+            const [username, setUsername] = useState('');
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [message, setMessage] = useState('');
+
+            const handleRegister = async () => {
+                console.log("Register clicked", { username, email, password });
+                try {
+                    const response = await axios.post('http://127.0.0.1:5000/register', {
+                        username,
+                        email,
+                        password
+                    });
+                    setMessage(response.data.message);
+                    onRegister();
+                    window.location.hash = '#login';
+                } catch (error) {
+                    setMessage(`Error: ${error.response?.data?.message || error.message}`);
+                }
+            };
+
+            return (
+                <div class="max-w-md mx-auto my-8 p-6 bg-white rounded-lg shadow-lg">
+                    <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Register</h1>
+                    <div class="space-y-4">
+                        <input
+                            type="text"
+                            placeholder="Username"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                        <input
+                            type="email"
+                            placeholder="Email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                        <input
+                            type="password"
+                            placeholder="Password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                        <button
+                            onClick={handleRegister}
+                            class="w-full bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition duration-300"
+                        >
+                            Register
+                        </button>
+                        <p class="text-center text-gray-600">Already have an account? <a href="#login" class="text-blue-600 hover:text-blue-800">Login here</a></p>
+                    </div>
+                    {message && <p class="mt-4 text-center text-gray-600">{message}</p>}
+                </div>
+            );
+        };
+
+        // Prediction Component
+        const Prediction = ({ onLogout, setPredictions }) => {
+            const [message, setMessage] = useState('');
+
+            const handlePredict = async (event) => {
+                event.preventDefault();
+                const nucleotideFile = document.getElementById('nucleotide').files[0];
+                const proteinFile = document.getElementById('protein').files[0];
+                if (!nucleotideFile || !proteinFile) {
+                    setMessage('Both nucleotide and protein files are required');
+                    return;
+                }
+                if (!nucleotideFile.name.endsWith('.fasta') || !proteinFile.name.endsWith('.fasta')) {
+                    setMessage('Files must be in .fasta format');
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('nucleotide', nucleotideFile);
+                formData.append('protein', proteinFile);
+
+                const token = localStorage.getItem('token');
+                try {
+                    console.log("Sending prediction request...");
+                    const response = await axios.post('http://127.0.0.1:5000/predict', formData, {
+                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'multipart/form-data' }
+                    });
+                    console.log("Prediction response:", response.data);
+                    const predList = response.data.predictions.map(p => ({
+                        sample: p.sample,
+                        result: `${p.stacked === p.neural_network ? p.stacked : `${p.stacked} / ${p.neural_network}`}`
+                    }));
+                    setPredictions(predList);
+                    window.location.hash = '#results';
+                } catch (error) {
+                    console.error("Prediction error:", error);
+                    setMessage(`Error: ${error.response?.data?.message || error.message}`);
+                }
+            };
+
+            return (
+                <div class="max-w-md mx-auto my-8 p-6 bg-white rounded-lg shadow-lg">
+                    <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Prediction Page</h1>
+                    <form onSubmit={handlePredict} class="space-y-4">
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Nucleotide File (.fasta)</label>
+                            <input
+                                type="file"
+                                id="nucleotide"
+                                accept=".fasta"
+                                class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            />
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Protein File (.fasta)</label>
+                            <input
+                                type="file"
+                                id="protein"
+                                accept=".fasta"
+                                class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            />
+                        </div>
+                        <button
+                            type="submit"
+                            class="w-full bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition duration-300"
+                        >
+                            Predict
+                        </button>
+                    </form>
+                    <button
+                        onClick={onLogout}
+                        class="mt-4 w-full bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition duration-300"
+                    >
+                        Logout
+                    </button>
+                    {message && <p class="mt-4 text-center text-gray-600">{message}</p>}
+                </div>
+            );
+        };
+
+        // Results Component
+        const Results = ({ predictions, onBack }) => {
+            return (
+                <div class="max-w-2xl mx-auto my-8 p-6 bg-white rounded-lg shadow-lg">
+                    <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Prediction Results</h1>
+                    <div class="space-y-4">
+                        {predictions.length > 0 ? (
+                            predictions.map((pred, index) => (
+                                <div key={index} class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                                    <p class="text-lg text-gray-800">Sample {pred.sample}: <span class="font-semibold">{pred.result}</span></p>
+                                </div>
+                            ))
+                        ) : (
+                            <p class="text-center text-gray-600">No results available. Please run a prediction.</p>
+                        )}
+                    </div>
+                    <button
+                        onClick={onBack}
+                        class="mt-6 w-full bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition duration-300"
+                    >
+                        Back to Prediction
+                    </button>
+                </div>
+            );
+        };
+
+        // Main App Component
+        function App() {
+            const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem('token'));
+            const [currentPage, setCurrentPage] = useState(window.location.hash.substring(1) || (isLoggedIn ? 'predict' : 'home'));
+            const [predictions, setPredictions] = useState([]);
+
+            const handleLogout = () => {
+                localStorage.removeItem('token');
+                setIsLoggedIn(false);
+                setCurrentPage('home');
+                setPredictions([]);
+                window.location.hash = '';
+            };
+
+            const handleLogin = (loggedIn) => {
+                setIsLoggedIn(loggedIn);
+            };
+
+            const handleRegister = () => {
+                setCurrentPage('login');
+            };
+
+            // Handle hash change for navigation
+            React.useEffect(() => {
+                const handleHashChange = () => {
+                    const hash = window.location.hash.substring(1) || (isLoggedIn ? 'predict' : 'home');
+                    setCurrentPage(hash);
+                };
+                window.addEventListener('hashchange', handleHashChange);
+                return () => window.removeEventListener('hashchange', handleHashChange);
+            }, [isLoggedIn]);
+
+            return (
+                <div>
+                    {/* Header */}
+                    <header class="bg-white shadow-md p-4 flex justify-between items-center">
+                        <div class="flex items-center">
+                            <div class="logo-placeholder mr-2"></div>
+                            <h2 class="text-2xl font-bold text-gray-800">Cancer Prediction App</h2>
+                        </div>
+                        <nav>
+                            {!isLoggedIn ? (
+                                <>
+                                    <a href="#login" class="text-blue-600 hover:text-blue-800 mx-2">Login</a>
+                                    <a href="#register" class="text-blue-600 hover:text-blue-800 mx-2">Register</a>
+                                </>
+                            ) : (
+                                <a href="#predict" class="text-blue-600 hover:text-blue-800 mx-2">Predict</a>
+                            )}
+                        </nav>
+                    </header>
+
+                    {/* Main Content */}
+                    <main class="min-h-screen">
+                        {currentPage === 'home' && <Home />}
+                        {currentPage === 'login' && <Login onLogin={handleLogin} />}
+                        {currentPage === 'register' && <Register onRegister={handleRegister} />}
+                        {currentPage === 'predict' && isLoggedIn && <Prediction onLogout={handleLogout} setPredictions={setPredictions} />}
+                        {currentPage === 'results' && isLoggedIn && <Results predictions={predictions} onBack={() => setCurrentPage('predict')} />}
+                    </main>
+
+                    {/* Footer */}
+                    <footer class="bg-white shadow-inner p-4 text-center text-gray-600 mt-8">
+                        <p>© 2025 Cancer Prediction App. All rights reserved.</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
